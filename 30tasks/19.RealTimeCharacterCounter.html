@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Real-Time Character Counter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            font-size: 1rem;
+            padding: 0.5rem;
+            box-sizing: border-box;
+        }
+        .counter {
+            margin-top: 0.5rem;
+            font-weight: bold;
+        }
+        .counter.normal {
+            color: #333;
+        }
+        .counter.warning {
+            color: orange;
+        }
+        .counter.limit {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Real-Time Character Counter</h1>
+    <p>Type in the textarea below. A warning appears at 80% usage and input beyond the hard limit is prevented.</p>
+    <textarea id="message" maxlength="200" placeholder="Type your message..."></textarea>
+    <div id="charCount" class="counter normal">0 / 200</div>
+
+    <script>
+        (function() {
+            const textarea = document.getElementById('message');
+            const counter = document.getElementById('charCount');
+            const maxLen = parseInt(textarea.getAttribute('maxlength'), 10);
+            const warningThreshold = 0.8;
+
+            function updateCount() {
+                let value = textarea.value;
+                if (value.length > maxLen) {
+                    // enforce hard limit programmatically as a fallback
+                    value = value.slice(0, maxLen);
+                    textarea.value = value;
+                }
+                const len = value.length;
+                counter.textContent = `${len} / ${maxLen}`;
+
+                // style based on thresholds
+                if (len >= maxLen) {
+                    counter.className = 'counter limit';
+                } else if (len >= maxLen * warningThreshold) {
+                    counter.className = 'counter warning';
+                } else {
+                    counter.className = 'counter normal';
+                }
+            }
+
+            textarea.addEventListener('input', updateCount);
+            // initialize on load in case of pre-filled value
+            updateCount();
+        })();
+    </script>
+</body>
+</html>

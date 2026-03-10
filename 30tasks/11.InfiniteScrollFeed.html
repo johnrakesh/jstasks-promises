@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11. Infinite Scroll Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .feed {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 0.95em;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .card-meta {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .loading-placeholder {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading-placeholder-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .loading-placeholder-content {
+            padding: 20px;
+        }
+
+        .loading-placeholder-title {
+            height: 20px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .loading-placeholder-text {
+            height: 14px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            margin-bottom: 8px;
+            border-radius: 4px;
+        }
+
+        .loading-placeholder-text:last-child {
+            margin-bottom: 0;
+            width: 60%;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .sentinel {
+            height: 1px;
+            margin-top: 40px;
+        }
+
+        .end-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📰 Infinite Scroll Feed</h1>
+        <div class="feed" id="feed"></div>
+        <div class="sentinel" id="sentinel"></div>
+        <div class="end-message" id="endMessage" style="display: none;">🎉 That's all for now!</div>
+    </div>
+
+    <script>
+        const feed = document.getElementById('feed');
+        const sentinel = document.getElementById('sentinel');
+        const endMessage = document.getElementById('endMessage');
+
+        let currentPage = 0;
+        const itemsPerPage = 12;
+        const totalItems = 100; // Total items available
+        let isLoading = false;
+
+        // Simulate emoji library for variety
+        const emojis = ['🎯', '🚀', '💡', '🎨', '🌟', '⚡', '🎭', '🎪', '🎬', '🎸', '🎺', '🎻'];
+
+        // Generate card data
+        function generateCards(page) {
+            const cards = [];
+            const startIndex = page * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+
+            for (let i = startIndex; i < endIndex; i++) {
+                const emoji = emojis[i % emojis.length];
+                cards.push({
+                    id: i + 1,
+                    title: `Card #${i + 1}`,
+                    description: `This is the description for card ${i + 1}. Scroll down to load more items automatically.`,
+                    emoji: emoji
+                });
+            }
+
+            return cards;
+        }
+
+        // Create loading placeholder element
+        function createLoadingPlaceholder() {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'loading-placeholder';
+            placeholder.innerHTML = `
+                <div class="loading-placeholder-image"></div>
+                <div class="loading-placeholder-content">
+                    <div class="loading-placeholder-title"></div>
+                    <div class="loading-placeholder-text"></div>
+                    <div class="loading-placeholder-text"></div>
+                </div>
+            `;
+            return placeholder;
+        }
+
+        // Create card element
+        function createCard(cardData) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-image">${cardData.emoji}</div>
+                <div class="card-content">
+                    <div class="card-title">${cardData.title}</div>
+                    <div class="card-description">${cardData.description}</div>
+                    <div class="card-meta">ID: ${cardData.id}</div>
+                </div>
+            `;
+            return card;
+        }
+
+        // Render initial batch
+        function renderInitialCards() {
+            const cards = generateCards(0);
+            cards.forEach(cardData => {
+                feed.appendChild(createCard(cardData));
+            });
+            currentPage = 1;
+        }
+
+        // Load more cards with simulated network delay
+        function loadMoreCards() {
+            if (isLoading || currentPage * itemsPerPage >= totalItems) {
+                if (currentPage * itemsPerPage >= totalItems) {
+                    endMessage.style.display = 'block';
+                }
+                return;
+            }
+
+            isLoading = true;
+
+            // Show loading placeholders
+            const placeholders = [];
+            for (let i = 0; i < 3; i++) {
+                const placeholder = createLoadingPlaceholder();
+                feed.appendChild(placeholder);
+                placeholders.push(placeholder);
+            }
+
+            // Simulate network delay (1-2 seconds)
+            const delay = 1000 + Math.random() * 1000;
+            setTimeout(() => {
+                // Remove placeholders
+                placeholders.forEach(p => p.remove());
+
+                // Add new cards
+                const cards = generateCards(currentPage);
+                cards.forEach(cardData => {
+                    feed.appendChild(createCard(cardData));
+                });
+
+                isLoading = false;
+                currentPage++;
+
+                // Check if we've reached the end
+                if (currentPage * itemsPerPage >= totalItems) {
+                    endMessage.style.display = 'block';
+                }
+            }, delay);
+        }
+
+        // Set up Intersection Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '100px', // Start loading when sentinel is 100px from bottom
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    loadMoreCards();
+                }
+            });
+        }, observerOptions);
+
+        // Initialize
+        renderInitialCards();
+        observer.observe(sentinel);
+    </script>
+</body>
+</html>

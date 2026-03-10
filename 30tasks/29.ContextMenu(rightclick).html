@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Custom Context Menu</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .target { padding: 20px; border: 1px solid #ccc; margin-bottom: 10px; cursor: pointer; }
+    #context-menu {
+      position: absolute;
+      display: none;
+      background: #fff;
+      border: 1px solid #ccc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 1000;
+      min-width: 150px;
+    }
+    #context-menu ul { list-style: none; margin: 0; padding: 0; }
+    #context-menu li {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #context-menu li:hover {
+      background: #007bff;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h2>Right‑Click Context Menu Demo</h2>
+  <div class="target" data-type="file">Right‑click me (File)</div>
+  <div class="target" data-type="folder">Right‑click me (Folder)</div>
+  <div class="target" data-type="image">Right‑click me (Image)</div>
+
+  <div id="context-menu">
+    <ul id="menu-items"></ul>
+  </div>
+
+  <script>
+    const contextMenu = document.getElementById("context-menu");
+    const menuItems = document.getElementById("menu-items");
+
+    const optionsByType = {
+      file: ["Open", "Rename", "Delete"],
+      folder: ["Open", "Rename", "Delete", "New File"],
+      image: ["View", "Download", "Delete"]
+    };
+
+    document.addEventListener("contextmenu", e => {
+      const target = e.target.closest(".target");
+      if (!target) return; // allow native menu elsewhere
+      e.preventDefault();
+
+      const type = target.dataset.type;
+      const options = optionsByType[type] || ["No actions"];
+
+      // Clear and populate menu
+      menuItems.innerHTML = "";
+      options.forEach(opt => {
+        const li = document.createElement("li");
+        li.textContent = opt;
+        li.addEventListener("click", () => {
+          alert(`Action "${opt}" on ${type}`);
+          hideMenu();
+        });
+        menuItems.appendChild(li);
+      });
+
+      // Position menu at cursor
+      let x = e.pageX, y = e.pageY;
+      const menuWidth = contextMenu.offsetWidth || 150;
+      const menuHeight = contextMenu.offsetHeight || options.length * 30;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      if (x + menuWidth > viewportWidth) x = viewportWidth - menuWidth - 5;
+      if (y + menuHeight > viewportHeight) y = viewportHeight - menuHeight - 5;
+
+      contextMenu.style.left = x + "px";
+      contextMenu.style.top = y + "px";
+      contextMenu.style.display = "block";
+    });
+
+    function hideMenu() {
+      contextMenu.style.display = "none";
+    }
+
+    // Close on click elsewhere
+    document.addEventListener("click", e => {
+      if (!contextMenu.contains(e.target)) hideMenu();
+    });
+
+    // Close on ESC
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") hideMenu();
+    });
+  </script>
+</body>
+</html>

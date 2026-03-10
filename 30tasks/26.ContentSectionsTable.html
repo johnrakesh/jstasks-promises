@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ScrollSpy Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      display: flex;
+    }
+    /* Sidebar TOC */
+    #toc {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid #ccc;
+      background: #f9f9f9;
+      padding: 10px;
+    }
+    #toc a {
+      display: block;
+      padding: 6px 10px;
+      color: #333;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+    #toc a.active {
+      background: #007bff;
+      color: #fff;
+      font-weight: bold;
+    }
+    /* Content area */
+    #content {
+      margin-left: 220px;
+      padding: 20px;
+      max-width: 600px;
+    }
+    section {
+      margin-bottom: 100px;
+      padding-top: 60px; /* offset for smooth scroll */
+    }
+    h2 {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav id="toc"></nav>
+  <div id="content">
+    <section id="section1"><h2>Section 1</h2><p>Lots of content here...</p></section>
+    <section id="section2"><h2>Section 2</h2><p>More content here...</p></section>
+    <section id="section3"><h2>Section 3</h2><p>Even more content...</p></section>
+    <section id="section4"><h2>Section 4</h2><p>Final section content...</p></section>
+    <section id="section5"><h2>Section 5</h2><p>Extra section with more text...</p></section>
+    <section id="section6"><h2>Section 6</h2><p>Another section to scroll through...</p></section>
+    <section id="section7"><h2>Section 7</h2><p>Yet another section...</p></section>
+    <section id="section8"><h2>Section 8</h2><p>Last section with content...</p></section>
+  </div>
+
+  <script>
+    const toc = document.getElementById("toc");
+    const sections = document.querySelectorAll("#content section");
+
+    // Generate TOC links dynamically
+    sections.forEach(sec => {
+      const link = document.createElement("a");
+      link.href = "#" + sec.id;
+      link.textContent = sec.querySelector("h2").textContent;
+      toc.appendChild(link);
+    });
+
+    // Smooth scroll on click
+    toc.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute("href"));
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // ScrollSpy: highlight active section
+    function onScroll() {
+      let current = "";
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 100 && rect.bottom >= 100) {
+          current = sec.id;
+        }
+      });
+      toc.querySelectorAll("a").forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+      });
+    }
+
+    document.addEventListener("scroll", onScroll);
+    onScroll(); // initialize
+  </script>
+</body>
+</html>

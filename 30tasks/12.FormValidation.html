@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation - Inline + Summary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* Error Summary */
+        .error-summary {
+            display: none;
+            background-color: #fee;
+            border: 2px solid #c33;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 25px;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .error-summary.show {
+            display: block;
+        }
+
+        .error-summary h2 {
+            color: #c33;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .error-summary ul {
+            list-style-position: inside;
+            color: #666;
+        }
+
+        .error-summary li {
+            margin-bottom: 5px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .error-summary li:hover {
+            background-color: rgba(204, 51, 51, 0.1);
+        }
+
+        .error-summary li a {
+            color: #c33;
+            text-decoration: underline;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .required::after {
+            content: " *";
+            color: #c33;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="checkbox"] {
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Valid State */
+        input.valid {
+            border-color: #28a745;
+            background-color: #f1f9f1;
+        }
+
+        input.valid:focus {
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        /* Invalid State */
+        input.invalid {
+            border-color: #c33;
+            background-color: #fef1f1;
+        }
+
+        input.invalid:focus {
+            box-shadow: 0 0 0 3px rgba(204, 51, 51, 0.1);
+        }
+
+        /* Inline Error Messages */
+        .error-message {
+            display: none;
+            color: #c33;
+            font-size: 12px;
+            margin-top: 5px;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-icon {
+            display: none;
+            color: #28a745;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .success-icon.show {
+            display: block;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        input[type="checkbox"].invalid {
+            accent-color: #c33;
+        }
+
+        input[type="checkbox"].valid {
+            accent-color: #28a745;
+        }
+
+        /* Submit Button */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .reset-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Success State */
+        .success-state {
+            display: none;
+            background-color: #f1f9f1;
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .success-state.show {
+            display: block;
+        }
+
+        .success-state h2 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .success-state p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        /* Accessibility - Screen Reader Only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .field-status {
+            font-size: 12px;
+            margin-top: 2px;
+            min-height: 18px;
+        }
+
+        .field-status.valid {
+            color: #28a745;
+            display: block;
+        }
+
+        .field-status.invalid {
+            color: #c33;
+            display: block;
+        }
+
+        .field-status.pending {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Create Account</h1>
+        <p class="subtitle">Sign up to get started</p>
+
+        <!-- Error Summary -->
+        <div class="error-summary" id="errorSummary" role="alert" aria-live="polite">
+            <h2>Please fix the following errors:</h2>
+            <ul id="errorList"></ul>
+        </div>
+
+        <!-- Success State -->
+        <div class="success-state" id="successState" role="status" aria-live="polite">
+            <h2>✓ Form Submitted Successfully!</h2>
+            <p>Your account has been created.</p>
+        </div>
+
+        <!-- Form -->
+        <form id="validationForm" novalidate>
+            <!-- Name Field -->
+            <div class="form-group">
+                <label for="name" class="required">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name"
+                    aria-describedby="nameError nameStatus" required>
+                <div class="error-message" id="nameError"></div>
+                <div class="field-status pending" id="nameStatus"></div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group">
+                <label for="email" class="required">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com"
+                    aria-describedby="emailError emailStatus" required>
+                <div class="error-message" id="emailError"></div>
+                <div class="field-status pending" id="emailStatus"></div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group">
+                <label for="password" class="required">Password</label>
+                <input type="password" id="password" name="password" placeholder="At least 8 characters"
+                    aria-describedby="passwordError passwordStatus" required>
+                <div class="error-message" id="passwordError"></div>
+                <div class="field-status pending" id="passwordStatus"></div>
+            </div>
+
+            <!-- Confirm Password Field -->
+            <div class="form-group">
+                <label for="confirmPassword" class="required">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password"
+                    aria-describedby="confirmPasswordError confirmPasswordStatus" required>
+                <div class="error-message" id="confirmPasswordError"></div>
+                <div class="field-status pending" id="confirmPasswordStatus"></div>
+            </div>
+
+            <!-- Terms Checkbox -->
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" name="terms" aria-describedby="termsError termsStatus" required>
+                    <label for="terms" class="required">I agree to the Terms and Conditions</label>
+                </div>
+                <div class="error-message" id="termsError"></div>
+                <div class="field-status pending" id="termsStatus"></div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="submit-btn">Submit</button>
+                <button type="reset" class="reset-btn">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Form validation object
+        const form = document.getElementById('validationForm');
+        const formFields = {
+            name: {
+                element: document.getElementById('name'),
+                errorEl: document.getElementById('nameError'),
+                statusEl: document.getElementById('nameStatus'),
+                validate: (value) => {
+                    if (!value.trim()) {
+                        return { valid: false, error: 'Name is required' };
+                    }
+                    if (value.trim().length < 2) {
+                        return { valid: false, error: 'Name must be at least 2 characters' };
+                    }
+                    if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+                        return { valid: false, error: 'Name can only contain letters, spaces, hyphens, and apostrophes' };
+                    }
+                    return { valid: true };
+                }
+            },
+            email: {
+                element: document.getElementById('email'),
+                errorEl: document.getElementById('emailError'),
+                statusEl: document.getElementById('emailStatus'),
+                validate: (value) => {
+                    if (!value.trim()) {
+                        return { valid: false, error: 'Email is required' };
+                    }
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        return { valid: false, error: 'Please enter a valid email address' };
+                    }
+                    return { valid: true };
+                }
+            },
+            password: {
+                element: document.getElementById('password'),
+                errorEl: document.getElementById('passwordError'),
+                statusEl: document.getElementById('passwordStatus'),
+                validate: (value) => {
+                    if (!value) {
+                        return { valid: false, error: 'Password is required' };
+                    }
+                    if (value.length < 8) {
+                        return { valid: false, error: 'Password must be at least 8 characters' };
+                    }
+                    if (!/[A-Z]/.test(value)) {
+                        return { valid: false, error: 'Password must contain at least one uppercase letter' };
+                    }
+                    if (!/[a-z]/.test(value)) {
+                        return { valid: false, error: 'Password must contain at least one lowercase letter' };
+                    }
+                    if (!/[0-9]/.test(value)) {
+                        return { valid: false, error: 'Password must contain at least one number' };
+                    }
+                    return { valid: true };
+                }
+            },
+            confirmPassword: {
+                element: document.getElementById('confirmPassword'),
+                errorEl: document.getElementById('confirmPasswordError'),
+                statusEl: document.getElementById('confirmPasswordStatus'),
+                validate: (value) => {
+                    if (!value) {
+                        return { valid: false, error: 'Please confirm your password' };
+                    }
+                    if (value !== formFields.password.element.value) {
+                        return { valid: false, error: 'Passwords do not match' };
+                    }
+                    return { valid: true };
+                }
+            },
+            terms: {
+                element: document.getElementById('terms'),
+                errorEl: document.getElementById('termsError'),
+                statusEl: document.getElementById('termsStatus'),
+                validate: (value) => {
+                    if (!value) {
+                        return { valid: false, error: 'You must agree to the terms' };
+                    }
+                    return { valid: true };
+                }
+            }
+        };
+
+        // Store validation state
+        const validationState = {
+            name: null,
+            email: null,
+            password: null,
+            confirmPassword: null,
+            terms: null
+        };
+
+        /**
+         * Validate a single field
+         * @param {string} fieldName - Name of the field to validate
+         * @param {boolean} showError - Whether to show error message
+         * @returns {boolean} - True if field is valid
+         */
+        function validateField(fieldName, showError = true) {
+            const field = formFields[fieldName];
+            const value = fieldName === 'terms' ? field.element.checked : field.element.value;
+            const result = field.validate(value);
+
+            validationState[fieldName] = result.valid;
+
+            if (showError) {
+                if (result.valid) {
+                    field.element.classList.remove('invalid');
+                    field.element.classList.add('valid');
+                    field.errorEl.classList.remove('show');
+                    field.statusEl.textContent = '✓ Valid';
+                    field.statusEl.classList.remove('invalid');
+                    field.statusEl.classList.add('valid');
+                } else {
+                    field.element.classList.remove('valid');
+                    field.element.classList.add('invalid');
+                    field.errorEl.textContent = result.error;
+                    field.errorEl.classList.add('show');
+                    field.statusEl.textContent = `✗ ${result.error}`;
+                    field.statusEl.classList.remove('valid');
+                    field.statusEl.classList.add('invalid');
+                }
+            }
+
+            return result.valid;
+        }
+
+        /**
+         * Validate entire form
+         * @returns {boolean} - True if all fields are valid
+         */
+        function validateForm() {
+            let isValid = true;
+            for (const fieldName in formFields) {
+                if (!validateField(fieldName, true)) {
+                    isValid = false;
+                }
+            }
+            return isValid;
+        }
+
+        /**
+         * Display error summary
+         * @returns {HTMLElement} - First invalid field
+         */
+        function displayErrorSummary() {
+            const errorSummary = document.getElementById('errorSummary');
+            const errorList = document.getElementById('errorList');
+            errorList.innerHTML = '';
+
+            let firstInvalidField = null;
+
+            for (const [fieldName, field] of Object.entries(formFields)) {
+                if (validationState[fieldName] === false) {
+                    const li = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = '#';
+                    link.textContent = field.errorEl.textContent || 'Fix this field';
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        field.element.focus();
+                        field.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                    li.appendChild(link);
+                    errorList.appendChild(li);
+
+                    if (!firstInvalidField) {
+                        firstInvalidField = field.element;
+                    }
+                }
+            }
+
+            errorSummary.classList.add('show');
+            return firstInvalidField;
+        }
+
+        /**
+         * Hide error summary and form, show success state
+         */
+        function displaySuccess() {
+            document.getElementById('validationForm').style.display = 'none';
+            document.getElementById('errorSummary').classList.remove('show');
+            document.getElementById('successState').classList.add('show');
+
+            // Announce success to screen readers
+            const successState = document.getElementById('successState');
+            successState.focus();
+        }
+
+        /**
+         * Reset form to initial state
+         */
+        function resetForm() {
+            form.reset();
+            document.getElementById('errorSummary').classList.remove('show');
+            document.getElementById('successState').classList.remove('show');
+            document.getElementById('validationForm').style.display = 'block';
+
+            // Reset all fields
+            for (const fieldName in formFields) {
+                const field = formFields[fieldName];
+                field.element.classList.remove('valid', 'invalid');
+                field.errorEl.classList.remove('show');
+                field.statusEl.textContent = '';
+                field.statusEl.classList.remove('valid', 'invalid', 'show');
+                validationState[fieldName] = null;
+            }
+
+            // Reset success state
+            document.getElementById('validationForm').style.display = 'block';
+        }
+
+        // Event listeners for blur (inline validation)
+        for (const fieldName in formFields) {
+            const field = formFields[fieldName];
+            field.element.addEventListener('blur', () => {
+                validateField(fieldName, true);
+            });
+
+            // Real-time feedback for password confirmation
+            if (fieldName === 'password' || fieldName === 'confirmPassword') {
+                field.element.addEventListener('input', () => {
+                    if (validationState[fieldName] !== null) {
+                        validateField(fieldName, true);
+                    }
+                });
+            }
+        }
+
+        // Form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (validateForm()) {
+                displaySuccess();
+                console.log('Form submitted with data:', Object.fromEntries(new FormData(form)));
+            } else {
+                const firstInvalidField = displayErrorSummary();
+                if (firstInvalidField) {
+                    firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstInvalidField.focus();
+                }
+            }
+        });
+
+        // Handle reset button
+        const resetBtn = document.querySelector('.reset-btn');
+        resetBtn.addEventListener('click', resetForm);
+    </script>
+</body>
+
+</html>

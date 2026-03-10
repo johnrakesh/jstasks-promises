@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Checkbox with Indeterminate State</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 400px;
+        }
+        .item {
+            margin: 10px 0;
+        }
+        .master {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="master">
+            <input type="checkbox" id="masterCheckbox">
+            <label for="masterCheckbox">Select All</label>
+        </div>
+        <div id="items">
+            <div class="item">
+                <input type="checkbox" class="childCheckbox" id="item1">
+                <label for="item1">Item 1</label>
+            </div>
+            <div class="item">
+                <input type="checkbox" class="childCheckbox" id="item2">
+                <label for="item2">Item 2</label>
+            </div>
+            <div class="item">
+                <input type="checkbox" class="childCheckbox" id="item3">
+                <label for="item3">Item 3</label>
+            </div>
+            <div class="item">
+                <input type="checkbox" class="childCheckbox" id="item4">
+                <label for="item4">Item 4</label>
+            </div>
+            <div class="item">
+                <input type="checkbox" class="childCheckbox" id="item5">
+                <label for="item5">Item 5</label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const masterCheckbox = document.getElementById('masterCheckbox');
+        const childCheckboxes = document.querySelectorAll('.childCheckbox');
+
+        // Function to update master checkbox state
+        function updateMasterCheckbox() {
+            const checkedCount = document.querySelectorAll('.childCheckbox:checked').length;
+            const totalCount = childCheckboxes.length;
+
+            if (checkedCount === 0) {
+                masterCheckbox.checked = false;
+                masterCheckbox.indeterminate = false;
+            } else if (checkedCount === totalCount) {
+                masterCheckbox.checked = true;
+                masterCheckbox.indeterminate = false;
+            } else {
+                masterCheckbox.checked = false;
+                masterCheckbox.indeterminate = true;
+            }
+        }
+
+        // Event listener for master checkbox
+        masterCheckbox.addEventListener('change', function() {
+            childCheckboxes.forEach(checkbox => {
+                checkbox.checked = masterCheckbox.checked;
+            });
+            // After setting all, update master (though it should be consistent)
+            updateMasterCheckbox();
+        });
+
+        // Event listeners for child checkboxes
+        childCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateMasterCheckbox);
+        });
+
+        // Initial update
+        updateMasterCheckbox();
+    </script>
+</body>
+</html>

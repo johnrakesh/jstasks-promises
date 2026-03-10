@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inline Table Cell Editing</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 20px auto;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            position: relative;
+        }
+        td .save-icon {
+            display: none;
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: green;
+        }
+        td:hover .save-icon {
+            display: block;
+        }
+        td input {
+            width: calc(100% - 24px);
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <h1>Inline Table Cell Editing</h1>
+    <table id="data-table">
+        <thead>
+            <tr><th>Name</th><th>Age</th><th>City</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>John Doe</td><td>28</td><td>New York</td></tr>
+            <tr><td>Jane Smith</td><td>34</td><td>Seattle</td></tr>
+            <tr><td>Alan Smithee</td><td>45</td><td>Chicago</td></tr>
+        </tbody>
+    </table>
+    <script>
+        const table = document.getElementById('data-table');
+
+        let activeInput = null;
+        let originalText = '';
+
+        table.addEventListener('dblclick', (e) => {
+            const td = e.target.closest('td');
+            if (!td || activeInput) return;
+            originalText = td.textContent.trim();
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalText;
+            td.textContent = '';
+            td.appendChild(input);
+            input.focus();
+            activeInput = td;
+
+            input.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    save();
+                } else if (event.key === 'Escape') {
+                    cancel();
+                }
+            });
+        });
+
+        function save() {
+            if (!activeInput) return;
+            const input = activeInput.querySelector('input');
+            const newValue = input.value;
+            activeInput.textContent = newValue;
+            activeInput = null;
+        }
+
+        function cancel() {
+            if (!activeInput) return;
+            activeInput.textContent = originalText;
+            activeInput = null;
+        }
+    </script>
+</body>
+</html>

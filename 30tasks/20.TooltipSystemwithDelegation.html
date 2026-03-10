@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tooltip System with Delegation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .tooltip-container {
+            position: relative;
+        }
+        .tooltip-element {
+            display: inline-block;
+            padding: 10px;
+            margin: 5px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            cursor: pointer;
+        }
+        #tooltip {
+            position: absolute;
+            background-color: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            white-space: nowrap;
+            display: none;
+            z-index: 1000;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tooltip System with Delegation</h1>
+    <div class="tooltip-container">
+        <div class="tooltip-element" data-tooltip="This is the first element">Hover me 1</div>
+        <div class="tooltip-element" data-tooltip="Second element tooltip">Hover me 2</div>
+        <div class="tooltip-element" data-tooltip="Third one here">Hover me 3</div>
+        <button class="tooltip-element" data-tooltip="A button tooltip">Button</button>
+        <input type="text" class="tooltip-element" data-tooltip="Input field tooltip" placeholder="Focus me">
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        const tooltip = document.getElementById('tooltip');
+        const container = document.querySelector('.tooltip-container');
+        let currentTarget = null;
+
+        function showTooltip(event) {
+            const target = event.target;
+            if (target.hasAttribute('data-tooltip')) {
+                const text = target.getAttribute('data-tooltip');
+                tooltip.textContent = text;
+                tooltip.style.display = 'block';
+                positionTooltip(target);
+                currentTarget = target;
+            }
+        }
+
+        function hideTooltip(event) {
+            const target = event.target;
+            if (target.hasAttribute('data-tooltip')) {
+                tooltip.style.display = 'none';
+                currentTarget = null;
+            }
+        }
+
+        function positionTooltip(target) {
+            const rect = target.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const top = rect.bottom + window.scrollY + 5;
+            const left = rect.left + window.scrollX + (rect.width / 2) - (tooltipRect.width / 2);
+            tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+        }
+
+        function repositionTooltip() {
+            if (currentTarget && tooltip.style.display !== 'none') {
+                positionTooltip(currentTarget);
+            }
+        }
+
+        container.addEventListener('mouseover', showTooltip);
+        container.addEventListener('mouseout', hideTooltip);
+        container.addEventListener('focusin', showTooltip);
+        container.addEventListener('focusout', hideTooltip);
+
+        window.addEventListener('scroll', repositionTooltip);
+        window.addEventListener('resize', repositionTooltip);
+    </script>
+</body>
+</html>

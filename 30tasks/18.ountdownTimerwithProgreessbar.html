@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Countdown Timer with Progress Bar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            text-align: right;
+        }
+
+        .controls button {
+            margin: 5px;
+        }
+
+        #progress-container {
+            position: relative;
+            height: 30px;
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: #4caf50;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <h1>Countdown Timer with Progress Bar</h1>
+
+    <label>
+        Duration (seconds):
+        <input type="number" id="duration" min="1" value="60">
+    </label>
+
+    <div class="controls">
+        <button id="start">Start</button>
+        <button id="pause" disabled>Pause</button>
+        <button id="resume" disabled>Resume</button>
+        <button id="restart" disabled>Restart</button>
+    </div>
+
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="time-display">00:00.0</div>
+    <div id="message"></div>
+
+    <script>
+        const durationInput = document.getElementById('duration');
+        const startBtn = document.getElementById('start');
+        const pauseBtn = document.getElementById('pause');
+        const resumeBtn = document.getElementById('resume');
+        const restartBtn = document.getElementById('restart');
+        const progressBar = document.getElementById('progress-bar');
+        const timeDisplay = document.getElementById('time-display');
+        const messageDiv = document.getElementById('message');
+
+        let totalDuration = 0;
+        let remaining = 0;
+        let intervalId = null;
+        let endTime = null;
+
+        function formatTime(ms) {
+            const seconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const tenths = Math.floor((ms % 1000) / 100);
+            return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+        }
+
+        function updateDisplay(remainingMs) {
+            timeDisplay.textContent = formatTime(remainingMs);
+            const percent = ((totalDuration - remainingMs) / totalDuration) * 100;
+            progressBar.style.width = Math.min(Math.max(percent, 0), 100) + '%';
+        }
+
+        function tick() {
+            const now = Date.now();
+            remaining = Math.max(endTime - now, 0);
+            updateDisplay(remaining);
+
+            if (remaining <= 0) {
+                clearInterval(intervalId);
+                intervalId = null;
+                finishCountdown();
+            }
+        }
+
+        function startCountdown() {
+            totalDuration = parseFloat(durationInput.value) * 1000;
+            if (isNaN(totalDuration) || totalDuration <= 0) return;
+            remaining = totalDuration;
+            endTime = Date.now() + remaining;
+            messageDiv.textContent = '';
+            updateDisplay(remaining);
+
+            intervalId = setInterval(tick, 100);
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            resumeBtn.disabled = true;
+            restartBtn.disabled = false;
+            durationInput.disabled = true;
+        }
+
+        function pauseCountdown() {
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+                // remaining already updated in tick
+                pauseBtn.disabled = true;
+                resumeBtn.disabled = false;
+            }
+        }
+
+        function resumeCountdown() {
+            if (!intervalId && remaining > 0) {
+                endTime = Date.now() + remaining;
+                intervalId = setInterval(tick, 100);
+                pauseBtn.disabled = false;
+                resumeBtn.disabled = true;
+            }
+        }
+
+        function restartCountdown() {
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+            }
+            totalDuration = parseFloat(durationInput.value) * 1000;
+            if (isNaN(totalDuration) || totalDuration <= 0) return;
+            remaining = totalDuration;
+            updateDisplay(remaining);
+            progressBar.style.width = '0%';
+            messageDiv.textContent = '';
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = true;
+            restartBtn.disabled = true;
+            durationInput.disabled = false;
+        }
+
+        function finishCountdown() {
+            messageDiv.textContent = "Time's up!";
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = true;
+            startBtn.disabled = true;
+            restartBtn.disabled = false;
+            durationInput.disabled = false;
+        }
+
+        startBtn.addEventListener('click', startCountdown);
+        pauseBtn.addEventListener('click', pauseCountdown);
+        resumeBtn.addEventListener('click', resumeCountdown);
+        restartBtn.addEventListener('click', restartCountdown);
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Form Wizard Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .wizard {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .progress {
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: #007bff;
+            transition: width 0.3s;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .buttons button {
+            padding: 8px 16px;
+        }
+
+        .review {
+            background: #f9f9f9;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 6px;
+            margin-top: 4px;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Multi-Step Form Wizard</h2>
+    <div class="wizard">
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="step active" id="step1">
+            <h3>Step 1: Personal Info</h3>
+            <label>Name: <input type="text" id="name"></label>
+            <span class="error" id="error1"></span>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step" id="step2">
+            <h3>Step 2: Contact Info</h3>
+            <label>Email: <input type="email" id="email"></label>
+            <span class="error" id="error2"></span>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step" id="step3">
+            <h3>Step 3: Address</h3>
+            <label>City: <input type="text" id="city"></label>
+            <span class="error" id="error3"></span>
+        </div>
+
+        <!-- Review Step -->
+        <div class="step" id="review">
+            <h3>Review Your Information</h3>
+            <div class="review" id="review-content"></div>
+        </div>
+
+        <div class="buttons">
+            <button id="back" disabled>Back</button>
+            <button id="next">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const steps = ["step1", "step2", "step3", "review"];
+        let currentStep = 0;
+
+        const progressBar = document.getElementById("progress-bar");
+        const backBtn = document.getElementById("back");
+        const nextBtn = document.getElementById("next");
+
+        function showStep(index) {
+            steps.forEach((id, i) => {
+                document.getElementById(id).classList.toggle("active", i === index);
+            });
+            backBtn.disabled = index === 0;
+            nextBtn.textContent = index === steps.length - 1 ? "Submit" : "Next";
+            progressBar.style.width = ((index + 1) / steps.length * 100) + "%";
+        }
+
+        function validateStep(index) {
+            let valid = true;
+            if (index === 0) {
+                const name = document.getElementById("name").value.trim();
+                if (!name) { document.getElementById("error1").textContent = "Name is required"; valid = false; }
+                else { document.getElementById("error1").textContent = ""; }
+            }
+            if (index === 1) {
+                const email = document.getElementById("email").value.trim();
+                if (!email || !email.includes("@")) { document.getElementById("error2").textContent = "Valid email required"; valid = false; }
+                else { document.getElementById("error2").textContent = ""; }
+            }
+            if (index === 2) {
+                const city = document.getElementById("city").value.trim();
+                if (!city) { document.getElementById("error3").textContent = "City is required"; valid = false; }
+                else { document.getElementById("error3").textContent = ""; }
+            }
+            return valid;
+        }
+
+        function updateReview() {
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const city = document.getElementById("city").value;
+            document.getElementById("review-content").innerHTML =
+                `<p><strong>Name:</strong> ${name}</p>
+         <p><strong>Email:</strong> ${email}</p>
+         <p><strong>City:</strong> ${city}</p>`;
+        }
+
+        nextBtn.addEventListener("click", () => {
+            if (currentStep < steps.length - 1) {
+                if (!validateStep(currentStep)) return;
+                currentStep++;
+                if (currentStep === steps.length - 1) updateReview();
+                showStep(currentStep);
+            } else {
+                alert("Form submitted successfully!");
+            }
+        });
+
+        backBtn.addEventListener("click", () => {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        showStep(currentStep);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Center</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        #notifications {
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+        .notification {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification .close {
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0 5px;
+        }
+        #snackbar {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 12px;
+            position: fixed;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+        #snackbar.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 4s;
+        }
+        #snackbar button {
+            margin-left: 10px;
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            padding: 2px 6px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;} 
+            to {bottom: 30px; opacity: 1;}
+        }
+        @keyframes fadeout {
+            from {opacity: 1;} 
+            to {opacity: 0;}
+        }
+    </style>
+</head>
+<body>
+    <h1>Notification Center</h1>
+    <div id="notifications">
+        <div class="notification">Message 1<span class="close">&times;</span></div>
+        <div class="notification">Message 2<span class="close">&times;</span></div>
+        <div class="notification">Message 3<span class="close">&times;</span></div>
+    </div>
+    <div id="snackbar">Notification dismissed <button id="undoBtn">Undo</button></div>
+    <script>
+        const notificationsContainer = document.getElementById('notifications');
+        const snackbar = document.getElementById('snackbar');
+        const undoBtn = document.getElementById('undoBtn');
+
+        let lastRemoved = null;
+        let snackbarTimeout;
+
+        function showSnackbar() {
+            clearTimeout(snackbarTimeout);
+            snackbar.classList.add('show');
+            snackbarTimeout = setTimeout(() => {
+                snackbar.classList.remove('show');
+                lastRemoved = null;
+            }, 5000); // 5-second undo window
+        }
+
+        function addCloseListeners() {
+            const closes = document.querySelectorAll('.notification .close');
+            closes.forEach(close => {
+                close.onclick = () => {
+                    const notif = close.parentElement;
+                    // record for undo: element html and index
+                    const index = Array.from(notificationsContainer.children).indexOf(notif);
+                    lastRemoved = { html: notif.outerHTML, index };
+                    notif.remove();
+                    showSnackbar();
+                    addCloseListeners(); // rebind for new set
+                };
+            });
+        }
+
+        undoBtn.addEventListener('click', () => {
+            if (!lastRemoved) return;
+            const temp = document.createElement('div');
+            temp.innerHTML = lastRemoved.html;
+            const restored = temp.firstElementChild;
+            // insert at original position or end if out of range
+            const children = notificationsContainer.children;
+            if (lastRemoved.index >= 0 && lastRemoved.index < children.length) {
+                notificationsContainer.insertBefore(restored, children[lastRemoved.index]);
+            } else {
+                notificationsContainer.appendChild(restored);
+            }
+            // cleanup and rebind
+            lastRemoved = null;
+            snackbar.classList.remove('show');
+            addCloseListeners();
+        });
+
+        // initialize
+        addCloseListeners();
+    </script>
+</body>
+</html>

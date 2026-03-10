@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Mutation Observer Logger</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+        }
+
+        #target {
+            border: 2px dashed #888;
+            padding: 20px;
+            margin-top: 10px;
+            min-height: 80px;
+        }
+
+        button {
+            margin: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        #logger {
+            position: fixed;
+            right: 10px;
+            bottom: 10px;
+            width: 340px;
+            height: 260px;
+            background: #111;
+            color: #00ff88;
+            font-family: monospace;
+            border-radius: 6px;
+            padding: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+        }
+
+        #logger h3 {
+            margin: 0;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        #logPanel {
+            height: 200px;
+            overflow-y: auto;
+            background: #000;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+        }
+
+        .controls {
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <h2>Mutation Observer Logger Demo</h2>
+
+    <div>
+        <button onclick="addElement()">Add Element</button>
+        <button onclick="removeElement()">Remove Element</button>
+        <button onclick="changeAttribute()">Change Attribute</button>
+    </div>
+
+    <div id="target">
+        <p>Initial paragraph</p>
+    </div>
+
+
+    <!-- Logger Panel -->
+
+    <div id="logger">
+
+        <h3>Mutation Logger</h3>
+
+        <div class="controls">
+            <button id="toggleBtn">Pause</button>
+            <button id="clearBtn">Clear</button>
+        </div>
+
+        <div id="logPanel"></div>
+
+    </div>
+
+
+    <script>
+
+        const target = document.getElementById("target")
+        const logPanel = document.getElementById("logPanel")
+        const toggleBtn = document.getElementById("toggleBtn")
+        const clearBtn = document.getElementById("clearBtn")
+
+        let mutationBuffer = []
+        let paused = false
+
+
+        // Mutation Observer
+
+        const observer = new MutationObserver((mutations) => {
+
+            if (paused) return
+
+            mutations.forEach(mutation => {
+
+                const message = describeMutation(mutation)
+
+                if (message) {
+                    mutationBuffer.push(message)
+                }
+
+            })
+
+        })
+
+
+        observer.observe(target, {
+            attributes: true,
+            childList: true,
+            subtree: true
+        })
+
+
+        // Convert mutation to readable text
+
+        function describeMutation(mutation) {
+
+            const time = new Date().toLocaleTimeString();
+
+            if (mutation.type === "attributes") {
+
+                return `${time} - ${mutation.target.tagName} attribute "${mutation.attributeName}" changed`
+            }
+
+            if (mutation.type === "childList") {
+
+                if (mutation.addedNodes.length > 0) {
+
+                    const node = mutation.addedNodes[0]
+
+                    if (node.nodeType === 1) {
+                        return `${time} - <${node.tagName.toLowerCase()}> added`
+                    }
+
+                }
+
+                if (mutation.removedNodes.length > 0) {
+
+                    const node = mutation.removedNodes[0]
+
+                    if (node.nodeType === 1) {
+                        return `${time} - <${node.tagName.toLowerCase()}> removed`
+                    }
+
+                }
+
+            }
+
+            return null
+
+        }
+
+
+        // Batch logs every 3 seconds
+
+        setInterval(() => {
+
+            if (mutationBuffer.length === 0) return
+
+            mutationBuffer.forEach(log => {
+
+                const div = document.createElement("div")
+
+                div.className = "log-entry"
+
+                div.textContent = log
+
+                logPanel.appendChild(div)
+
+            })
+
+            mutationBuffer = []
+
+            logPanel.scrollTop = logPanel.scrollHeight
+
+        }, 3000)
+
+
+        // Pause / Resume
+
+        toggleBtn.addEventListener("click", () => {
+
+            paused = !paused
+
+            toggleBtn.textContent = paused ? "Resume" : "Pause"
+
+        })
+
+
+        // Clear logs
+
+        clearBtn.addEventListener("click", () => {
+
+            logPanel.innerHTML = ""
+
+        })
+
+
+        // Demo Functions
+
+        function addElement() {
+
+            const el = document.createElement("p")
+
+            el.textContent = "New node " + Math.floor(Math.random() * 1000)
+
+            target.appendChild(el)
+
+        }
+
+        function removeElement() {
+
+            const children = target.querySelectorAll("p")
+
+            if (children.length > 0) {
+
+                children[children.length - 1].remove()
+
+            }
+
+        }
+
+        function changeAttribute() {
+
+            target.setAttribute("data-test", Math.random())
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

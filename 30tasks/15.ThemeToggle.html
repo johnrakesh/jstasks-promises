@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Toggle</title>
+    <style>
+        :root {
+            --bg-light: #ffffff;
+            --text-light: #333333;
+            --bg-dark: #222222;
+            --text-dark: #f0f0f0;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .dark {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        header {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #18aae8;
+            color: #fff;
+        }
+
+        .toggle-btn {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s, border-color 0.3s;
+            outline: none;
+            padding: 0;
+        }
+
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #333;
+            border-radius: 50%;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .toggle-btn.dark {
+            background: #333;
+            border-color: #333;
+        }
+
+        .toggle-btn.dark::after {
+            transform: translateX(30px);
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Theme Toggle</h1>
+        <button id="theme-toggle" class="toggle-btn" aria-label="Toggle theme"></button>
+    </header>
+    <main>
+        <p>Use the button above to switch between light and dark mode. Your preference will be saved.</p>
+    </main>
+
+    <script>
+        const toggleBtn = document.getElementById('theme-toggle');
+        const root = document.documentElement;
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                root.classList.add('dark');
+            } else {
+                root.classList.remove('dark');
+            }
+        }
+
+        function saveTheme(theme) {
+            localStorage.setItem('theme', theme);
+        }
+
+        // determine initial theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            applyTheme(savedTheme);
+        } else {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(prefersDark ? 'dark' : 'light');
+        }
+
+        function updateButton(theme) {
+            if (theme === 'dark') {
+                toggleBtn.classList.add('dark');
+            } else {
+                toggleBtn.classList.remove('dark');
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            const current = root.classList.contains('dark') ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveTheme(next);
+            updateButton(next);
+        });
+
+        // initialize button state
+        updateButton(root.classList.contains('dark') ? 'dark' : 'light');
+    </script>
+</body>
+</html>

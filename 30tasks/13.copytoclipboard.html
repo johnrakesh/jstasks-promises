@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy to Clipboard with Tooltip</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #f4f4f4;
+        }
+        .container {
+            position: relative;
+            padding: 2rem;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        #copyBtn {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        /* tooltip style */
+        .copy-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        #tooltip {
+            position: absolute;
+            top: 50%;
+            left: 110%; /* place tooltip to the right of button */
+            transform: translateY(-50%);
+            white-space: nowrap;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        #tooltip.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p id="textToCopy">This is some text that can be copied to the clipboard.</p>
+        <div class="copy-wrapper">
+            <button id="copyBtn">Copy</button>
+            <span id="tooltip" role="status" aria-live="polite">Copied!</span>
+        </div>
+    </div>
+
+    <script>
+        const copyBtn = document.getElementById('copyBtn');
+        const tooltip = document.getElementById('tooltip');
+        const textToCopy = document.getElementById('textToCopy').innerText;
+        let hideTimeout;
+
+        copyBtn.addEventListener('click', () => {
+            // use Clipboard API
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showTooltip();
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        });
+
+        function showTooltip() {
+            clearTimeout(hideTimeout);
+            tooltip.classList.add('visible');
+            hideTimeout = setTimeout(() => {
+                tooltip.classList.remove('visible');
+            }, 2000); // 2 seconds
+        }
+    </script>
+</body>
+</html>
